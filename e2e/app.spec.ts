@@ -10,9 +10,11 @@ test.describe('Ancient Trees map app', () => {
 
   test('search reduces results', async ({ page }) => {
     await page.goto('/')
-    const search = page.getByPlaceholder('Site, species, or taxon')
+    const search = page.getByPlaceholder(/Tree name, site, county, or species/)
     await search.fill('zzzz-no-match-xyz')
-    await expect(page.getByText('No trees match your filters')).toBeVisible()
+    await expect(
+      page.getByText('No trees match this search and filter combination.')
+    ).toBeVisible()
   })
 
   test('shareable URL applies county filter', async ({ page }) => {
@@ -24,7 +26,9 @@ test.describe('Ancient Trees map app', () => {
 
   test('shareable tree URL opens detail panel', async ({ page }) => {
     await page.goto('/?tree=1')
-    await expect(page.getByText('Copy link to this tree')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible({
+      timeout: 10_000,
+    })
     await expect(page.getByText('Ashford Castle', { exact: false })).toBeVisible()
   })
 })
