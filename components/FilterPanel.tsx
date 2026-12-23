@@ -14,15 +14,16 @@ interface FilterPanelProps {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mb-4">
+    <section className="mb-4" aria-labelledby={`filter-section-${title.replace(/\s+/g, '-').toLowerCase()}`}>
       <h3
+        id={`filter-section-${title.replace(/\s+/g, '-').toLowerCase()}`}
         className="text-xs font-semibold uppercase tracking-widest mb-2"
         style={{ color: '#C4943A' }}
       >
         {title}
       </h3>
       {children}
-    </div>
+    </section>
   )
 }
 
@@ -116,12 +117,12 @@ export default function FilterPanel({ records, filters, onChange }: FilterPanelP
       }}
     >
       <div className="flex items-center justify-between mb-3">
-        <span
+        <h2
           className="text-xs font-semibold uppercase tracking-widest"
           style={{ color: '#C4943A' }}
         >
           Filters
-        </span>
+        </h2>
         {hasFilters && (
           <button
             onClick={clearAll}
@@ -168,7 +169,7 @@ export default function FilterPanel({ records, filters, onChange }: FilterPanelP
             </button>
           )}
         </div>
-        <p id="tree-search-hint" className="mt-2 text-[11px] leading-relaxed text-parchment/45">
+        <p id="tree-search-hint" className="mt-2 text-[11px] leading-relaxed text-parchment/70">
           Search across common names, scientific names, site names, counties, and tree types.
         </p>
       </Section>
@@ -227,7 +228,11 @@ export default function FilterPanel({ records, filters, onChange }: FilterPanelP
       </Section>
 
       <Section title="Condition">
+        <label htmlFor="filter-condition" className="sr-only">
+          Filter by tree condition
+        </label>
         <select
+          id="filter-condition"
           value={filters.condition}
           onChange={(e) => onChange({ ...filters, condition: e.target.value })}
           className="w-full rounded px-3 py-2 text-xs outline-none"

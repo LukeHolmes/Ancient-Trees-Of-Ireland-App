@@ -17,14 +17,39 @@ const inter = Inter({
   display: 'swap',
 })
 
+const siteDescription =
+  "Interactive map of Ireland's heritage trees from the 2009 Tree Council survey — search, filter, and share individual trees."
+
 export const metadata: Metadata = {
-  title: 'Ancient Trees of Ireland',
-  description: "Discover Ireland's living heritage - trees of extraordinary age and significance",
-  keywords: ['ancient trees', 'Ireland', 'heritage trees', 'nature', 'conservation'],
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://ancient-trees-of-ireland-app.vercel.app'
+  ),
+  title: {
+    default: 'Ancient Trees of Ireland',
+    template: '%s · Ancient Trees of Ireland',
+  },
+  description: siteDescription,
+  keywords: [
+    'ancient trees',
+    'Ireland',
+    'heritage trees',
+    'Tree Council of Ireland',
+    'nature',
+    'conservation',
+    'interactive map',
+  ],
+  robots: { index: true, follow: true },
   openGraph: {
     title: 'Ancient Trees of Ireland',
-    description: "Discover Ireland's living heritage - trees of extraordinary age and significance",
+    description: siteDescription,
     type: 'website',
+    locale: 'en_IE',
+    siteName: 'Ancient Trees of Ireland',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Ancient Trees of Ireland',
+    description: siteDescription,
   },
 }
 
@@ -34,7 +59,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${inter.variable} h-full`}>
+    <html lang="en-IE" className={`${playfair.variable} ${inter.variable} h-full`}>
+      <head>
+        <link rel="preconnect" href="https://tile.openstreetmap.org" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
+      </head>
       <body className="h-full overflow-hidden">{children}</body>
     </html>
   )

@@ -120,6 +120,8 @@ export default function MapView({
       className={basemap.containerClassName}
       style={{ height: '100%', width: '100%' }}
       zoomControl={true}
+      keyboard={true}
+      aria-label="Interactive map of heritage tree locations. Use the results list for keyboard tree selection."
     >
       <TileLayer attribution={basemap.attribution} url={basemap.url} />
       <FlyController flyTo={flyTo} />

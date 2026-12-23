@@ -14,7 +14,7 @@ function DetailRow({ label, value }: { label: string; value: string | undefined 
   if (!value) return null
   return (
     <div className="py-1.5 border-b border-white/5 last:border-0">
-      <div className="text-[10px] uppercase tracking-wider text-parchment/45">{label}</div>
+      <div className="text-[10px] uppercase tracking-wider text-parchment/65">{label}</div>
       <div className="text-xs text-parchment/90 mt-0.5 leading-relaxed">{value}</div>
     </div>
   )
@@ -31,7 +31,7 @@ export default function TreeDetailPanel({ record, onClose, onCopyLink }: TreeDet
         }}
       >
         <div className="px-4 py-4">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-amber/80">Selected tree</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-amber">Selected tree</p>
           <p className="mt-2 text-sm text-parchment/75 leading-relaxed">
             Choose a tree from the list or tap a map marker to open its heritage notes, location,
             and a shareable link.
@@ -56,12 +56,12 @@ export default function TreeDetailPanel({ record, onClose, onCopyLink }: TreeDet
         style={{ borderBottom: '1px solid rgba(196, 148, 58, 0.2)' }}
       >
         <div className="min-w-0">
-          <div
+          <h2
             className="text-sm font-bold text-parchment leading-tight"
             style={{ fontFamily: 'var(--font-playfair)' }}
           >
             {record.commonName || record.taxonName || 'Unknown tree'}
-          </div>
+          </h2>
           {record.taxonName && record.taxonName !== record.commonName && (
             <div className="text-[11px] italic text-amber/90 mt-0.5">{record.taxonName}</div>
           )}

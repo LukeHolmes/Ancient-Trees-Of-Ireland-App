@@ -46,13 +46,13 @@ export default function StatsBar({
             >
               {stat.value}
             </div>
-            <div className="text-[10px] text-parchment/50 mt-1 uppercase tracking-wider">
+            <div className="text-[10px] text-parchment/75 mt-1 uppercase tracking-wider">
               {stat.label}
             </div>
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-center text-parchment/40 py-1.5 px-3">
+      <p className="text-[10px] text-center text-parchment/60 py-1.5 px-3">
         {totalMappable} heritage trees have map coordinates · {awaitingCoordinates} need site
         coordinates
       </p>

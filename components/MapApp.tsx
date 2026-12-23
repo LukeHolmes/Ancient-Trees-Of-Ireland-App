@@ -128,6 +128,13 @@ export default function MapApp({ records, mappableTrees, awaitingCoordinates }: 
         >
           Skip to map
         </a>
+        <a
+          href="#visitor-results"
+          className="rounded-full px-3 py-2 text-xs font-semibold text-parchment"
+          style={{ background: '#1C4A2A', border: '1px solid rgba(196, 148, 58, 0.45)' }}
+        >
+          Skip to results
+        </a>
       </div>
 
       {sidebarOpen && (
@@ -160,7 +167,7 @@ export default function MapApp({ records, mappableTrees, awaitingCoordinates }: 
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="lg:hidden px-4 pt-4 pb-2 flex items-center justify-between gap-3 flex-shrink-0">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-amber/80">Menu</p>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-amber">Menu</p>
               <p className="text-xs text-parchment/60">Search, filters, tree list, and details</p>
             </div>
             <button
@@ -225,12 +232,13 @@ export default function MapApp({ records, mappableTrees, awaitingCoordinates }: 
               color: '#F5F0E8',
             }}
             onClick={() => setSidebarOpen(true)}
-            aria-label={`Browse ${filteredRecords.length} matching trees and open filters`}
+            aria-label={`Browse trees ${filteredRecords.length}`}
           >
             <span>Browse trees</span>
             <span
               className="inline-flex min-w-7 justify-center rounded-full px-2 py-0.5 text-[11px]"
               style={{ background: 'rgba(196, 148, 58, 0.18)', color: '#C4943A' }}
+              aria-hidden="true"
             >
               {filteredRecords.length}
             </span>
@@ -245,7 +253,7 @@ export default function MapApp({ records, mappableTrees, awaitingCoordinates }: 
             backdropFilter: 'blur(8px)',
           }}
         >
-          <p className="text-[10px] uppercase tracking-[0.18em] text-amber/80">How to explore</p>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-amber">How to explore</p>
           <p className="mt-1 text-xs leading-relaxed text-parchment/75">
             Search by tree name, site, county, or species. Tap clusters to zoom closer, then open a
             marker or list result for the full heritage notes and a shareable tree link.

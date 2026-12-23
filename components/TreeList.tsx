@@ -33,7 +33,7 @@ export default function TreeList({
   })
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div id="visitor-results-panel" className="flex flex-col flex-1 min-h-0" aria-labelledby="visitor-results">
       <div
         className="px-4 py-2 flex-shrink-0 flex items-center justify-between"
         style={{
@@ -41,10 +41,13 @@ export default function TreeList({
           background: 'rgba(15, 35, 24, 0.4)',
         }}
       >
-        <span className="text-[10px] uppercase tracking-widest text-parchment/40">
+        <h2
+          id="visitor-results"
+          className="text-[10px] uppercase tracking-widest text-parchment/60"
+        >
           Results
-        </span>
-        <span className="text-[10px] text-parchment/40">{records.length} trees</span>
+        </h2>
+        <span className="text-[10px] text-parchment/60">{records.length} trees</span>
       </div>
 
       <div ref={parentRef} className="flex-1 overflow-y-auto">
@@ -138,7 +141,7 @@ export default function TreeList({
                           </span>
                         )}
                         {tree.broadType && (
-                          <span className="text-[10px] text-parchment/40 truncate">
+                          <span className="text-[10px] text-parchment/65 truncate">
                             {tree.broadType}
                           </span>
                         )}
@@ -146,7 +149,7 @@ export default function TreeList({
                     </div>
                     {tree.ageRange && (
                       <div className="flex-shrink-0 text-right">
-                        <span className="text-[10px] text-parchment/40 leading-tight block">
+                        <span className="text-[10px] text-parchment/65 leading-tight block">
                           {tree.ageRange}
                         </span>
                       </div>
