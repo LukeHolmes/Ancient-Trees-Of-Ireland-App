@@ -63,4 +63,15 @@ test.describe('Ancient Trees map app', () => {
       seriousOrCritical.map((v) => `${v.id}: ${v.help}`).join('\n')
     ).toEqual([])
   })
+
+  test('keyboard map region opens tree detail with Enter', async ({ page }) => {
+    await waitForMapReady(page)
+    const mapRegion = page.getByTestId('keyboard-map-region')
+    await mapRegion.focus()
+    await expect(mapRegion).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible({
+      timeout: 10_000,
+    })
+  })
 })

@@ -41,6 +41,11 @@ body {
   background: #1a2e20;
 }
 
+/* Visible focus ring for the keyboard map region */
+[data-testid='keyboard-map-region']:focus-visible {
+  box-shadow: inset 0 0 0 3px rgba(196, 148, 58, 0.85);
+}
+
 /* Dark-theme styling when using the keyless OpenStreetMap fallback */
 .leaflet-container.map-basemap-osm-fallback .leaflet-tile-pane img {
   filter: invert(100%) hue-rotate(180deg) brightness(0.85) contrast(0.92);

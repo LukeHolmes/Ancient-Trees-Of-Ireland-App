@@ -24,10 +24,14 @@ for (const vp of viewports) {
   })
   const page = await context.newPage()
   await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60_000 })
-  await page.getByText('Ancient Trees').waitFor({ timeout: 30_000 })
+  await page.waitForResponse(
+    (res) => res.url().includes('/data/trees.json') && res.ok(),
+    { timeout: 30_000 }
+  )
+  await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 30_000 })
   const map = page.locator('.leaflet-container')
   if (vp.name === 'mobile') {
-    const browse = page.getByRole('button', { name: /matching trees/i })
+    const browse = page.getByRole('button', { name: /Browse trees/i })
     if (await browse.isVisible().catch(() => false)) {
       await browse.click()
     }
