@@ -45,11 +45,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IE',
     siteName: 'Ancient Trees of Ireland',
+    // Image supplied by app/opengraph-image.tsx (1200×630 ImageResponse)
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Ancient Trees of Ireland',
     description: siteDescription,
+    // Image supplied by app/twitter-image.tsx
   },
 }
 
