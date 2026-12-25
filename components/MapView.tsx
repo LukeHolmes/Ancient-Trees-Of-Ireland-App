@@ -1,6 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { MapContainer, TileLayer, CircleMarker, Popup, GeoJSON, useMap } from 'react-leaflet'
 import MarkerClusterGroup from 'react-leaflet-cluster'
 import type { GeoJsonObject } from 'geojson'
@@ -41,6 +48,10 @@ function getBroadTypeColor(broadType: string): string {
   return BROAD_TYPE_COLORS[broadType] ?? '#4A7C59'
 }
 
+function treeLabel(tree: Tree): string {
+  return tree.commonName || tree.taxonName || `Tree ${tree.id}`
+}
+
 interface FlyControllerProps {
   flyTo: { lat: number; lng: number } | null
 }
@@ -65,6 +76,26 @@ function FlyController({ flyTo }: FlyControllerProps) {
       prevFlyTo.current = flyTo
     }
   }, [flyTo, map])
+
+  return null
+}
+
+function PanToKeyboardFocus({ tree }: { tree: Tree | null }) {
+  const map = useMap()
+  const lastId = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!tree || tree.id === lastId.current) return
+    lastId.current = tree.id
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      map.panTo([tree.lat, tree.lng])
+    } else {
+      map.panTo([tree.lat, tree.lng], { animate: true, duration: 0.35 })
+    }
+  }, [tree, map])
 
   return null
 }
@@ -112,87 +143,198 @@ export default function MapView({
   showCountyBoundaries,
 }: MapViewProps) {
   const basemap = getBasemapConfig()
+  const [keyboardIndex, setKeyboardIndex] = useState(0)
+  const [mapFocused, setMapFocused] = useState(false)
+
+  const orderedTrees = useMemo(
+    () =>
+      [...trees].sort((a, b) => {
+        if (a.lat !== b.lat) return b.lat - a.lat
+        if (a.lng !== b.lng) return a.lng - b.lng
+        return Number(a.id) - Number(b.id)
+      }),
+    [trees]
+  )
+
+  useEffect(() => {
+    if (orderedTrees.length === 0) {
+      setKeyboardIndex(0)
+      return
+    }
+    setKeyboardIndex((prev) => {
+      if (selectedId) {
+        const selectedIdx = orderedTrees.findIndex((t) => t.id === selectedId)
+        if (selectedIdx >= 0) return selectedIdx
+      }
+      return Math.min(prev, orderedTrees.length - 1)
+    })
+  }, [orderedTrees, selectedId])
+
+  const focusedTree = orderedTrees[keyboardIndex] ?? null
+
+  const moveFocus = useCallback(
+    (delta: number) => {
+      if (orderedTrees.length === 0) return
+      setKeyboardIndex((prev) => {
+        const next = (prev + delta + orderedTrees.length) % orderedTrees.length
+        return next
+      })
+    },
+    [orderedTrees.length]
+  )
+
+  const handleKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (orderedTrees.length === 0) return
+
+      switch (event.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+          event.preventDefault()
+          event.stopPropagation()
+          moveFocus(1)
+          break
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          event.preventDefault()
+          event.stopPropagation()
+          moveFocus(-1)
+          break
+        case 'Home':
+          event.preventDefault()
+          event.stopPropagation()
+          setKeyboardIndex(0)
+          break
+        case 'End':
+          event.preventDefault()
+          event.stopPropagation()
+          setKeyboardIndex(orderedTrees.length - 1)
+          break
+        case 'Enter':
+        case ' ':
+          event.preventDefault()
+          event.stopPropagation()
+          if (focusedTree) onSelectTree(focusedTree)
+          break
+        default:
+          break
+      }
+    },
+    [focusedTree, moveFocus, onSelectTree, orderedTrees.length]
+  )
+
+  const liveMessage = focusedTree
+    ? `${keyboardIndex + 1} of ${orderedTrees.length}: ${treeLabel(focusedTree)}${
+        focusedTree.county ? `, ${focusedTree.county}` : ''
+      }`
+    : 'No trees on the map for the current filters'
 
   return (
-    <MapContainer
-      center={[53.4, -7.9]}
-      zoom={7}
-      className={basemap.containerClassName}
-      style={{ height: '100%', width: '100%' }}
-      zoomControl={true}
+    <div
+      className="relative h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-inset"
+      tabIndex={0}
+      role="application"
+      aria-label={`Heritage tree map with ${orderedTrees.length} markers. Use arrow keys to move between markers, Enter or Space to open tree details, Home and End for first and last.`}
+      aria-roledescription="interactive map"
+      data-testid="keyboard-map-region"
+      onKeyDown={handleKeyDown}
+      onFocus={() => setMapFocused(true)}
+      onBlur={() => setMapFocused(false)}
     >
-      <TileLayer attribution={basemap.attribution} url={basemap.url} />
-      <FlyController flyTo={flyTo} />
-      <CountyBoundariesLayer enabled={showCountyBoundaries} />
-      <MarkerClusterGroup chunkedLoading maxClusterRadius={40}>
-        {trees.map((tree) => {
-          const isSelected = selectedId === tree.id
-          const color = getBroadTypeColor(tree.broadType)
-          const placementNote = placementPopupNote(tree)
-          return (
-            <CircleMarker
-              key={tree.id}
-              center={[tree.lat, tree.lng]}
-              radius={isSelected ? 11 : 7}
-              pathOptions={{
-                fillColor: color,
-                fillOpacity: isSelected ? 1 : 0.82,
-                color: isSelected ? '#F5F0E8' : 'rgba(255,255,255,0.4)',
-                weight: isSelected ? 2 : 1,
-              }}
-              eventHandlers={{ click: () => onSelectTree(tree) }}
-            >
-              <Popup>
-                <div style={{ fontFamily: 'Georgia, serif', minWidth: 200 }}>
-                  <div
-                    style={{
-                      fontWeight: 'bold',
-                      fontSize: '1rem',
-                      color: '#F5F0E8',
-                      marginBottom: 4,
-                    }}
-                  >
-                    {tree.commonName || tree.taxonName || 'Unknown'}
-                  </div>
-                  {tree.taxonName && tree.taxonName !== tree.commonName && (
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {mapFocused ? liveMessage : ''}
+      </p>
+      <MapContainer
+        center={[53.4, -7.9]}
+        zoom={7}
+        className={basemap.containerClassName}
+        style={{ height: '100%', width: '100%' }}
+        zoomControl={true}
+        keyboard={false}
+      >
+        <TileLayer attribution={basemap.attribution} url={basemap.url} />
+        <FlyController flyTo={flyTo} />
+        <PanToKeyboardFocus tree={mapFocused ? focusedTree : null} />
+        <CountyBoundariesLayer enabled={showCountyBoundaries} />
+        <MarkerClusterGroup chunkedLoading maxClusterRadius={40}>
+          {orderedTrees.map((tree) => {
+            const isSelected = selectedId === tree.id
+            const isKeyboardFocused = mapFocused && focusedTree?.id === tree.id
+            const color = getBroadTypeColor(tree.broadType)
+            const placementNote = placementPopupNote(tree)
+            return (
+              <CircleMarker
+                key={tree.id}
+                center={[tree.lat, tree.lng]}
+                radius={isSelected || isKeyboardFocused ? 12 : 7}
+                pathOptions={{
+                  fillColor: color,
+                  fillOpacity: isSelected || isKeyboardFocused ? 1 : 0.82,
+                  color: isKeyboardFocused
+                    ? '#F5D78A'
+                    : isSelected
+                      ? '#F5F0E8'
+                      : 'rgba(255,255,255,0.4)',
+                  weight: isKeyboardFocused ? 3 : isSelected ? 2 : 1,
+                }}
+                eventHandlers={{
+                  click: () => onSelectTree(tree),
+                }}
+              >
+                <Popup>
+                  <div style={{ fontFamily: 'Georgia, serif', minWidth: 200 }}>
                     <div
                       style={{
-                        fontStyle: 'italic',
-                        fontSize: '0.8rem',
-                        color: '#C4943A',
-                        marginBottom: 6,
+                        fontWeight: 'bold',
+                        fontSize: '1rem',
+                        color: '#F5F0E8',
+                        marginBottom: 4,
                       }}
                     >
-                      {tree.taxonName}
+                      {tree.commonName || tree.taxonName || 'Unknown'}
                     </div>
-                  )}
-                  <div style={{ fontSize: '0.8rem', color: '#b8cfb8', marginBottom: 2 }}>
-                    Site: {tree.siteName || 'Unknown site'}
+                    {tree.taxonName && tree.taxonName !== tree.commonName && (
+                      <div
+                        style={{
+                          fontStyle: 'italic',
+                          fontSize: '0.8rem',
+                          color: '#C4943A',
+                          marginBottom: 6,
+                        }}
+                      >
+                        {tree.taxonName}
+                      </div>
+                    )}
+                    <div style={{ fontSize: '0.8rem', color: '#b8cfb8', marginBottom: 2 }}>
+                      Site: {tree.siteName || 'Unknown site'}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#b8cfb8', marginBottom: 2 }}>
+                      County: {tree.county}
+                    </div>
+                    {placementNote && (
+                      <div
+                        style={{
+                          fontSize: '0.75rem',
+                          color: '#C4943A',
+                          marginTop: 8,
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {placementNote}
+                      </div>
+                    )}
+                    <div
+                      style={{ fontSize: '0.7rem', color: '#b8cfb8', marginTop: 8, opacity: 0.85 }}
+                    >
+                      Open the tree browser for full heritage details and a shareable link.
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#b8cfb8', marginBottom: 2 }}>
-                    County: {tree.county}
-                  </div>
-                {placementNote && (
-                  <div
-                    style={{
-                      fontSize: '0.75rem',
-                      color: '#C4943A',
-                      marginTop: 8,
-                      lineHeight: 1.35,
-                    }}
-                  >
-                    {placementNote}
-                  </div>
-                )}
-                <div style={{ fontSize: '0.7rem', color: '#b8cfb8', marginTop: 8, opacity: 0.85 }}>
-                  Open the tree browser for full heritage details and a shareable link.
-                </div>
-                </div>
-              </Popup>
-            </CircleMarker>
-          )
-        })}
-      </MarkerClusterGroup>
-    </MapContainer>
+                </Popup>
+              </CircleMarker>
+            )
+          })}
+        </MarkerClusterGroup>
+      </MapContainer>
+    </div>
   )
 }
