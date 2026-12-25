@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "data:simplify-counties": "node scripts/simplify_counties_geojson.mjs",
-    "data:merge-grok": "node scripts/merge_grok_heritage_import.mjs"
+    "data:merge-grok": "node scripts/merge_grok_heritage_import.mjs",
+    "vercel-build": "npm run lint && npm run typecheck && npm run data:audit && npm run build"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.13.12",
